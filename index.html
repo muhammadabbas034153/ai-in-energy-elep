@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚡ AI in Energy — All-in-One Dashboard</title>
+  <style>
+    :root {
+      --primary: #007bff;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --dark: #343a40;
+      --light: #f8f9fa;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+      color: var(--dark);
+    }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+    h2 {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.5rem;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin: 0.5rem 0;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    #chartContainer {
+      height: 300px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      margin-top: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric {
+      display: inline-block;
+      background: #e3f2fd;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 0.5rem;
+      font-weight: bold;
+      text-align: center;
+      min-width: 150px;
+    }
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-weight: bold;
+    }
+    .alert-warning { background: var(--warning); color: black; }
+    .alert-danger { background: var(--danger); color: white; }
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: #e9ecef;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    code {
+      display: block;
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .robot-bubble {
+      background: #e3f2fd;
+      padding: 1rem;
+      border-radius: 16px;
+      margin: 1rem 0;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .user-bubble {
+      background: #c8e6c9;
+      padding: 1rem;
+      border-radius: 16px;
+      margin: 1rem 0;
+      max-width: 80%;
+      margin-left: auto;
+      text-align: right;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🤖 Welcome to AI in Energy Dashboard</h1>
+    <p>Your all-in-one tool to calculate, predict, detect thieves, and get homework help!</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Tabs Navigation -->
+    <div class="tabs">
+      <div class="tab active" onclick="openTab('dashboard')">📊 Dashboard</div>
+      <div class="tab" onclick="openTab('calculator')">🧮 Calculator</div>
+      <div class="tab" onclick="openTab('forecast')">🔮 Forecast</div>
+      <div class="tab" onclick="openTab('thief')">🚨 Thief Catcher</div>
+      <div class="tab" onclick="openTab('chatbot')">💬 Homework Helper</div>
+      <div class="tab" onclick="openTab('faker')">🎭 Fake Data</div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div id="dashboard" class="tab-content active">
+      <div class="card">
+        <h2>Upload Your Electricity Data (CSV)</h2>
+        <input type="file" id="csvUpload" accept=".csv" />
+        <button onclick="loadCSV()">Load File</button>
+        <div id="dataPreview"></div>
+        <div id="metrics"></div>
+        <div id="chartContainer"></div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+
+    <!-- CALCULATOR TAB -->
+    <div id="calculator" class="tab-content">
+      <div class="card">
+        <h2>Energy Calculator</h2>
+        <label>kW Power Used:</label>
+        <input type="number" id="kwInput" value="3.0" step="0.1" />
+        <label>Minutes Used:</label>
+        <input type="number" id="minInput" value="15" />
+        <button onclick="calculateEnergy()">Calculate kWh</button>
+        <div id="calcResult" style="font-size: 1.2rem; margin-top: 1rem;"></div>
+
+        <h3>Max Demand Finder</h3>
+        <label>Enter kW loads separated by commas (e.g., 1.2, 2.5, 3.0):</label>
+        <input type="text" id="loadsInput" value="1.2, 2.5, 3.0, 1.8" />
+        <button onclick="findMaxDemand()">Find Max Demand</button>
+        <div id="maxDemandResult" style="font-size: 1.2rem; margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <!-- FORECAST TAB -->
+    <div id="forecast" class="tab-content">
+      <div class="card">
+        <h2>🔮 Tomorrow’s Load Prediction (Fake AI)</h2>
+        <p><em>Your robot guesses tomorrow's electricity use based on magic numbers 😉</em></p>
+        <button onclick="predictLoad()">Predict Tomorrow’s Load</button>
+        <div id="forecastResult" style="font-size: 1.5rem; margin-top: 1rem; font-weight: bold;"></div>
+        <div class="alert alert-warning">💡 This is a simulation. Real AI needs training with real data!</div>
+      </div>
+    </div>
+
+    <!-- THIEF DETECTOR TAB -->
+    <div id="thief" class="tab-content">
+      <div class="card">
+        <h2>👮‍♂️ Electricity Theft Detector</h2>
+        <label>Actual Load (kW):</label>
+        <input type="number" id="actualLoad" value="10.0" step="0.1" />
+        <label>Connected Load (kW):</label>
+        <input type="number" id="connectedLoad" value="5.0" step="0.1" />
+        <label>Load Factor (0.0 to 1.0):</label>
+        <input type="number" id="loadFactor" value="0.05" step="0.01" min="0" max="1" />
+        <button onclick="checkTheft()">Check for Theft</button>
+        <div id="theftResult"></div>
+      </div>
+    </div>
+
+    <!-- CHATBOT TAB -->
+    <div id="chatbot" class="tab-content">
+      <div class="card">
+        <h2>💬 AI Homework Helper (Electricity Edition)</h2>
+        <textarea id="questionInput" placeholder="Ask me anything about circuits, math, or code!" rows="3"></textarea>
+        <button onclick="askQuestion()">Ask Robot</button>
+        <div id="chatHistory" style="margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <!-- FAKE DATA GENERATOR TAB -->
+    <div id="faker" class="tab-content">
+      <div class="card">
+        <h2>🎭 Generate Fake Electricity Data</h2>
+        <button onclick="generateFakeData()">Generate 96 Readings (15-min intervals)</button>
+        <div id="fakeDataResult"></div>
+        <button onclick="downloadFakeCSV()" style="margin-top: 1rem;">⬇️ Download as CSV</button>
+      </div>
+    </div>
+
+  </div>
+  <footer>
+    🌟 Built by YOU — The Future AI Energy Engineer! 🚀<br>
+    No installs. No servers. Just HTML + JS Magic. 💡
+  </footer>
+
+  <script>
+    // ========= GLOBAL STATE =========
+    let fakeData = [];
+    let chartCanvas = null;
+
+    // ========= TAB SYSTEM =========
+    function openTab(tabName) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector(`.tab[onclick="openTab('${tabName}')"]`).classList.add('active');
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    // ========= CALCULATOR FUNCTIONS =========
+    function calculateEnergy() {
+      const kw = parseFloat(document.getElementById('kwInput').value);
+      const minutes = parseFloat(document.getElementById('minInput').value);
+      const kwh = kw * (minutes / 60);
+      document.getElementById('calcResult').innerText = `🔋 Energy Used: ${kwh.toFixed(2)} kWh`;
+    }
+
+    function findMaxDemand() {
+      const input = document.getElementById('loadsInput').value;
+      const loads = input.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x));
+      if (loads.length === 0) {
+        document.getElementById('maxDemandResult').innerText = "❌ Please enter valid numbers.";
+        return;
+      }
+      const max = Math.max(...loads);
+      document.getElementById('maxDemandResult').innerText = `📈 Max Demand: ${max} kW`;
+    }
+
+    // ========= FORECAST FUNCTION =========
+    function predictLoad() {
+      // Fake "AI" prediction — random between 2.5 and 6.0 kW
+      const prediction = (Math.random() * 3.5 + 2.5).toFixed(2);
+      document.getElementById('forecastResult').innerText = `${prediction} kW`;
+    }
+
+    // ========= THEFT DETECTION =========
+    function checkTheft() {
+      const actual = parseFloat(document.getElementById('actualLoad').value);
+      const connected = parseFloat(document.getElementById('connectedLoad').value);
+      const factor = parseFloat(document.getElementById('loadFactor').value);
+
+      let alerts = [];
+      let confidence = 0.0;
+
+      if (actual > connected * 1.1) {
+        alerts.push("⚠️ Load exceeds connected capacity!");
+        confidence += 0.4;
+      }
+      if (factor < 0.1) {
+        alerts.push("⚠️ Suspiciously low load factor!");
+        confidence += 0.5;
+      }
+
+      let label = "✅ Normal";
+      if (confidence >= 0.8) label = "🚨 Likely Theft";
+      else if (confidence >= 0.4) label = "🔶 Suspicious";
+
+      const resultDiv = document.getElementById('theftResult');
+      resultDiv.innerHTML = `
+        <div class="alert ${confidence >= 0.8 ? 'alert-danger' : confidence >= 0.4 ? 'alert-warning' : ''}">
+          <strong>${label}</strong><br>
+          Confidence: ${(confidence * 100).toFixed(0)}%<br>
+          Explanation: ${alerts.length ? alerts.join('<br>') : "All good!"}
+        </div>
+      `;
+    }
+
+    // ========= CHATBOT =========
+    function askQuestion() {
+      const question = document.getElementById('questionInput').value.trim();
+      const chatHistory = document.getElementById('chatHistory');
+
+      if (!question) return;
+
+      // Add user question
+      const userBubble = document.createElement('div');
+      userBubble.className = 'user-bubble';
+      userBubble.textContent = question;
+      chatHistory.appendChild(userBubble);
+
+      // Generate response
+      const botBubble = document.createElement('div');
+      botBubble.className = 'robot-bubble';
+
+      if (question.toLowerCase().includes("voltage")) {
+        botBubble.innerHTML = `
+          💡 Voltage (V) = Current (I) × Resistance (R)<br>
+          <strong>V = I × R</strong><br><br>
+          Example: If I = 2A and R = 3Ω, then V = 6 Volts.
+        `;
+      } else if (question.toLowerCase().includes("code") || question.toLowerCase().includes("python")) {
+        botBubble.innerHTML = `
+          Here's how to calculate power in Python:
+          <code>
+# Python: Calculate Power
+voltage = 230
+current = 10
+power = voltage * current
+print(f"Power: {power} Watts")
+          </code>
+        `;
+      } else if (question.toLowerCase().includes("energy") || question.toLowerCase().includes("kwh")) {
+        botBubble.innerHTML = `
+          🔋 Energy (kWh) = Power (kW) × Time (hours)<br>
+          Example: 2 kW device running for 3 hours = 6 kWh.
+        `;
+      } else {
+        botBubble.textContent = "🤔 I'm still learning! Try asking about voltage, code, or energy calculations.";
+      }
+
+      chatHistory.appendChild(botBubble);
+      document.getElementById('questionInput').value = '';
+      chatHistory.scrollTop = chatHistory.scrollHeight; // Auto scroll
+    }
+
+    // ========= FAKE DATA GENERATOR =========
+    function generateFakeData() {
+      fakeData = [];
+      const start = new Date('2025-01-01T00:00:00');
+      for (let i = 0; i < 96; i++) {
+        const time = new Date(start.getTime() + i * 15 * 60000);
+        const load = (Math.random() * 4.5 + 0.5).toFixed(2); // 0.5 to 5.0 kW
+        fakeData.push({
+          timestamp: time.toISOString().slice(0,16).replace('T', ' '),
+          load_kw: parseFloat(load)
+        });
+      }
+
+      let tableHtml = '<h3>📋 Generated Data Preview:</h3><table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">';
+      tableHtml += '<tr><th>Timestamp</th><th>Load (kW)</th></tr>';
+      fakeData.slice(0, 10).forEach(row => {
+        tableHtml += `<tr><td>${row.timestamp}</td><td>${row.load_kw}</td></tr>`;
+      });
+      tableHtml += '</table>';
+      tableHtml += `<p>.Generated ${fakeData.length} records.</p>`;
+
+      document.getElementById('fakeDataResult').innerHTML = tableHtml;
+    }
+
+    function downloadFakeCSV() {
+      if (fakeData.length === 0) {
+        alert("Please generate data first!");
+        return;
+      }
+
+      let csv = "timestamp,load_kw\n";
+      fakeData.forEach(row => {
+        csv += `${row.timestamp},${row.load_kw}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fake_load.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ========= CSV LOADER & DASHBOARD =========
+    function loadCSV() {
+      const file = document.getElementById('csvUpload').files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const contents = e.target.result;
+        parseCSV(contents);
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCSV(csvText) {
+      const lines = csvText.split('\n');
+      const headers = lines[0].split(',').map(h => h.trim());
+
+      const data = [];
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        const values = lines[i].split(',').map(v => v.trim());
+        let row = {};
+        headers.forEach((header, idx) => {
+          row[header] = values[idx];
+        });
+        data.push(row);
+      }
+
+      // Display preview
+      let previewHtml = `<h3>📋 Data Preview (${data.length} rows):</h3><table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">`;
+      previewHtml += '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+      data.slice(0, 5).forEach(row => {
+        previewHtml += '<tr>' + headers.map(h => `<td>${row[h]}</td>`).join('') + '</tr>';
+      });
+      previewHtml += '</table>';
+      document.getElementById('dataPreview').innerHTML = previewHtml;
+
+      // Find max demand
+      const loadKey = headers.find(h => h.toLowerCase().includes('load')) || headers[1];
+      const loads = data.map(row => parseFloat(row[loadKey])).filter(x => !isNaN(x));
+      const maxDemand = Math.max(...loads);
+
+      // Display metrics
+      document.getElementById('metrics').innerHTML = `
+        <div class="metric">Max Demand: ${maxDemand.toFixed(2)} kW</div>
+        <div class="metric">Total Records: ${data.length}</div>
+        <div class="metric">Avg Load: ${(loads.reduce((a,b)=>a+b,0)/loads.length).toFixed(2)} kW</div>
+      `;
+
+      // Simple ASCII Chart (since we can't use real chart lib without external scripts)
+      drawSimpleChart(loads.slice(0, 24)); // First 24 points
+
+      // Fake anomaly alert
+      if (loads.some(x => x < 0.1)) {
+        document.getElementById('alerts').innerHTML = `
+          <div class="alert alert-danger">
+            🚨 Suspicious Activity Detected! Load dropped to near zero during operational hours.
+          </div>
+        `;
+      } else {
+        document.getElementById('alerts').innerHTML = '';
+      }
+    }
+
+    function drawSimpleChart(data) {
+      const container = document.getElementById('chartContainer');
+      container.innerHTML = '<h3>📈 Load Trend (First 24 readings)</h3>';
+      const maxHeight = Math.max(...data) * 1.1;
+      const chartDiv = document.createElement('div');
+      chartDiv.style.display = 'flex';
+      chartDiv.style.alignItems = 'flex-end';
+      chartDiv.style.height = '200px';
+      chartDiv.style.gap = '2px';
+      chartDiv.style.padding = '10px 0';
+
+      data.forEach(value => {
+        const bar = document.createElement('div');
+        const height = (value / maxHeight) * 180;
+        bar.style.height = `${height}px`;
+        bar.style.width = '10px';
+        bar.style.background = '#007bff';
+        bar.style.borderRadius = '2px';
+        bar.title = `${value.toFixed(2)} kW`;
+        chartDiv.appendChild(bar);
+      });
+
+      container.appendChild(chartDiv);
+    }
+// Initialize calculator on load
+    window.onload = function() {
+      calculateEnergy();
+      findMaxDemand();
+    };
+  </script>
+
+</body>
+</html>
